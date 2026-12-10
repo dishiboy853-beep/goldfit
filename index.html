@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GOLDFIT</title>
+  <meta name="theme-color" content="#0b0b0d">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="belgi-192.png">
+  <link rel="apple-touch-icon" href="belgi-192.png">
+  <link rel="stylesheet" href="uslub/asosiy.css">
+</head>
+<body>
+  <div class="qobiq">
+    <aside class="yon">
+      <div class="logo">GOLD<span>FIT</span></div>
+      <nav class="menyu" id="menyu"></nav>
+      <div class="yon-past" id="yonPast"></div>
+    </aside>
+    <div class="asos">
+      <header class="tepa">
+        <div>
+          <h1 id="sarlavha"></h1>
+          <div class="xira" id="vaqt"></div>
+        </div>
+        <div class="tepa-tugmalar" id="tepaTugmalar"></div>
+      </header>
+      <main id="sahifa"></main>
+    </div>
+  </div>
+
+  <div class="parda yashirin" id="oyna">
+    <div class="oyna" role="dialog" aria-modal="true">
+      <div class="oyna-tepa">
+        <h2 id="oynaSarlavha"></h2>
+        <button class="yopish" id="oynaYopish" aria-label="✕">✕</button>
+      </div>
+      <div id="oynaIchi"></div>
+    </div>
+  </div>
+
+  <div class="qulf yashirin" id="qulf">
+    <form id="qulfShakl">
+      <div class="logo">GOLD<span>FIT</span></div>
+      <input type="text" class="maxfiy" id="qulfPin" inputmode="numeric" placeholder="PIN" autocomplete="off">
+      <button class="tugma asosiy" id="qulfTugma"></button>
+      <p class="xato" id="qulfXato"></p>
+    </form>
+  </div>
+
+  <div class="xabar yashirin" id="xabar"></div>
+
+  <script src="kod/yordamchi.js"></script>
+  <script src="kod/til.js"></script>
+  <script src="kod/belgilar.js"></script>
+  <script src="kod/ombor.js"></script>
+  <script src="kod/mantiq.js"></script>
+  <script src="kod/oyna.js"></script>
+  <script src="kod/sahifalar/zal.js"></script>
+  <script src="kod/sahifalar/mijozlar.js"></script>
+  <script src="kod/sahifalar/bar.js"></script>
+  <script src="kod/sahifalar/hisobot.js"></script>
+  <script src="kod/sahifalar/sozlama.js"></script>
+  <script src="kod/ilova.js"></script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+GOLDFIT — zal boşqaruvi
+
+IŞGA TUŞIRIŞ
+  index.html faylini ikki marta bosing (Chrome yoki Edge tavsiya etiladi).
+
+BIRINÇI SOZLAŞ
+  1. Sozlamalar: tarif narxlari, şkaflar soni, PIN-kod
+  2. Bar: mahsulotlar va narxlari
+
+MUHIM
+  - Ma'lumot şu qurilmaning brauzerida saqlanadi.
+  - Brauzer tarixini "sayt ma'lumotlari" bilan tozalamang.
+  - GOLDFIT papkasini köçirmang, aks holda ma'lumot körinmasligi mumkin.
+  - Har kuni zaxira nusxa oling (Sozlamalar).
+  - Zaxira fayllarini GitHubga yuklamang: ularda mijoz telefonlari bor.
+
+PAPKALAR
+  index.html        asosiy sahifa
+  uslub/            dizayn
+  kod/til.js        lotinça va kirillça
+  kod/ombor.js      ma'lumotni saqlaş
+  kod/mantiq.js     tarif va tölov qoidalari
+  kod/sahifalar/    har bir ekran

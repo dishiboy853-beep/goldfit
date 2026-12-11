@@ -17,7 +17,7 @@ self.addEventListener('fetch', (h) => {
   // Server (boşqa manzil) javoblari keşlanmaydi
   if (h.request.method !== 'GET' || new URL(h.request.url).origin !== self.location.origin) return;
   h.respondWith(
-    fetch(h.request)
+    fetch(h.request, { cache: 'no-cache' })
       .then((javob) => {
         if (javob.ok) {
           const nusxa = javob.clone();

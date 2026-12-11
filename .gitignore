@@ -1,0 +1,5 @@
+# Mijoz ma'lumotlari va arxivlar GitHubga çiqmasligi şart
+*.zip
+*.json
+*.csv
+.DS_Store

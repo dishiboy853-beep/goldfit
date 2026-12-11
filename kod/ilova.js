@@ -22,14 +22,14 @@ const Ilova = {
       <button data-amal="ot" data-qiymat="${k}" class="${k === this.joriy ? 'faol' : ''}">
         ${belgi(k)}<span>${t(s.nom)}</span>
       </button>`).join('');
-    el('yonPast').innerHTML = Ombor.malumot.sozlama.pin
-      ? `<button data-amal="qulfla">${belgi('qulf')}<span>${t('Qulflaş')}</span></button>` : '';
+    el('yonPast').innerHTML = `<button data-amal="qulfla">${belgi('qulf')}<span>${t('Qulflaş')}</span></button>`;
     el('tepaTugmalar').innerHTML = `
       <button class="tugma kichik" data-amal="til">${Til.joriy === 'lotin' ? 'Кириллча' : 'Lotinça'}</button>
       <button class="tugma kichik" data-amal="mavzu" aria-label="${t('Körinişi')}">${belgi('mavzu')}</button>
-      ${Ombor.malumot.sozlama.pin ? `<button class="tugma kichik" data-amal="qulfla" aria-label="${t('Qulflaş')}">${belgi('qulf')}</button>` : ''}`;
+      <button class="tugma kichik" data-amal="qulfla" aria-label="${t('Qulflaş')}">${belgi('qulf')}</button>`;
     el('sarlavha').textContent = t(this.sahifalar[this.joriy].nom);
     this.vaqtYangila();
+    Sinxron.belgila();
     this.sahifalar[this.joriy].sahifa.chiz(el('sahifa'));
   },
 
@@ -47,7 +47,11 @@ const Ilova = {
   },
 
   qulfla() {
-    if (!Ombor.malumot.sozlama.pin) return;
+    // PIN hali qöyilmagan bölsa, avval uni qöyiş oynasi oçiladi
+    if (!Ombor.malumot.sozlama.pin) {
+      Sozlama.pinOynasi();
+      return xabar(t('Qulflaş uçun avval PIN-kod qöying'));
+    }
     Oyna.yop();
     el('qulf').classList.remove('yashirin');
     el('qulfPin').focus();
@@ -92,7 +96,8 @@ const Ilova = {
     }, 30000);
 
     this.sozlamaQolla();
-    this.qulfla();
+    Sinxron.boshla();
+    if (Ombor.malumot.sozlama.pin) this.qulfla();
   },
 };
 

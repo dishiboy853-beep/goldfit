@@ -17,6 +17,7 @@ const Ombor = {
       tashriflar: [],
       tolovlar: [],
       xarajatlar: [],
+      harakatlar: [],
     };
   },
 
@@ -33,6 +34,11 @@ const Ombor = {
       sorov.onerror = () => xato(sorov.error);
     });
     this.malumot = this.toldir(saqlangan || this.boshlangich());
+    Sinxron.holat = await new Promise((tayyor) => {
+      const sorov = this.baza.transaction('asosiy').objectStore('asosiy').get('sinxron');
+      sorov.onsuccess = () => tayyor(sorov.result || null);
+      sorov.onerror = () => tayyor(null);
+    });
     navigator.storage?.persist?.();
     // Boşqa oynada özgariş bölsa, eski ma'lumot ustiga yozib yubormaslik uçun
     if (this.kanal) this.kanal.onmessage = () => location.reload();
@@ -41,16 +47,26 @@ const Ombor = {
   // Oldingi versiyada saqlangan ma'lumotga yangi sozlamalarni qöşadi
   toldir(malumot) {
     malumot.xarajatlar = malumot.xarajatlar || [];
+    malumot.harakatlar = malumot.harakatlar || [];
+    // Eski versiyadagi qoldiqni yangi hisobga ötkaziş
+    malumot.mahsulotlar.forEach((p) => {
+      if (p.boshi === undefined) p.boshi = Number.isFinite(p.qoldiq) ? p.qoldiq : null;
+    });
     malumot.sozlama = { ...this.boshlangich().sozlama, ...malumot.sozlama };
     return malumot;
   },
 
-  saqla() {
+  // xabarBer: boşqa oynalar va server uçun özgariş borligini bildiriş
+  saqla(xabarBer = true) {
     return new Promise((tayyor) => {
       const amal = this.baza.transaction('asosiy', 'readwrite');
       amal.objectStore('asosiy').put(this.malumot, 'malumot');
+      amal.objectStore('asosiy').put(Sinxron.holat, 'sinxron');
       amal.oncomplete = () => {
-        this.kanal?.postMessage('yangilandi');
+        if (xabarBer) {
+          this.kanal?.postMessage('yangilandi');
+          Sinxron.rejala?.();
+        }
         tayyor(true);
       };
       amal.onabort = () => {
@@ -74,6 +90,9 @@ const Ombor = {
   // Mijozlar, taşriflar, tölovlar va xarajatlarni öçiradi.
   // Narxlar, mahsulotlar va sozlamalar qoladi.
   async qaytaBoshla() {
+    // Ombordagi hozirgi son saqlanib qoladi
+    this.malumot.mahsulotlar.forEach((p) => { p.boshi = p.qoldiq ?? null; });
+    this.malumot.harakatlar = [];
     Object.assign(this.malumot, { mijozlar: [], tashriflar: [], tolovlar: [], xarajatlar: [] });
     return this.saqla();
   },

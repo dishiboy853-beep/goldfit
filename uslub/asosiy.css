@@ -119,6 +119,14 @@ button.satr:hover { border-color: var(--oltin); }
 .bolimlar { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; align-items: start; }
 .bolimlar .karta h3 { margin-top: 0; }
 
+/* ===== Mahsulot ranglari ===== */
+.tugma.rangli { background: color-mix(in srgb, var(--rang) 24%, var(--karta)); border: 2px solid var(--rang); }
+.satr.rangli { border-left: 6px solid var(--rang); }
+.nuqta { flex: none; width: 14px; height: 14px; border-radius: 50%; background: var(--rang); }
+.rang-tanlov { width: 38px; height: 38px; border-radius: 50%; background: var(--rang); border: 3px solid transparent; }
+.rang-tanlov.faol { border-color: var(--matn); }
+.tepa-ong { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+
 /* ===== Oyna, qulf, xabar ===== */
 .parda, .qulf { position: fixed; inset: 0; display: flex; justify-content: center; align-items: center; padding: 16px; }
 .parda { background: rgba(0, 0, 0, .7); backdrop-filter: blur(6px); z-index: 10; }

@@ -68,9 +68,28 @@ const Mantiq = {
 
   // Bar ombori: qoldiq = null bölsa, hisoblanmaydi
   mahsulot(id) { return this.m.mahsulotlar.find((p) => p.id === id); },
+  // Har bir kirim-çiqim alohida yozuv: ikki qurilmada sotilsa ham hisob buzilmaydi.
+  // qoldiq = boşi + barça harakatlar (boşi = null bölsa, hisoblanmaydi)
+  harakatYigindisi(pid) {
+    return this.m.harakatlar.filter((h) => h.pid === pid).reduce((s, h) => s + h.son, 0);
+  },
+  omborHisobla() {
+    this.m.mahsulotlar.forEach((p) => {
+      p.qoldiq = Number.isFinite(p.boshi) ? Math.max(0, p.boshi + this.harakatYigindisi(p.id)) : null;
+    });
+  },
   omborOzgartir(pid, son) {
     const p = this.mahsulot(pid);
-    if (p && Number.isFinite(p.qoldiq)) p.qoldiq = Math.max(0, p.qoldiq + son);
+    if (!p || !Number.isFinite(p.boshi)) return;
+    this.m.harakatlar.push({ id: yangiId(), pid, son });
+    this.omborHisobla();
+  },
+  // Foydalanuvçi qoldiqni qölda kiritganda
+  qoldiqQoy(p, qoldiq) {
+    if (qoldiq === null) p.boshi = null;
+    else if (!Number.isFinite(p.boshi)) p.boshi = qoldiq - this.harakatYigindisi(p.id);
+    else if (qoldiq !== p.qoldiq) this.omborOzgartir(p.id, qoldiq - (p.boshi + this.harakatYigindisi(p.id)));
+    this.omborHisobla();
   },
 
   // Abonementni qölda özgartiriş (tur = 'kunlik' bölsa, abonement olib taşlanadi)

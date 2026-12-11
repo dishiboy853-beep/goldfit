@@ -3,11 +3,23 @@
 const Bar = {
   savat: [],
 
+  // Bir-biridan aniq ajraladigan ranglar
+  ranglar: ['#3b9eff', '#ff6b6b', '#2fbf71', '#ffa931', '#b583ff', '#ff6fb5', '#20c4c4', '#d8c22a', '#a8845c', '#8d99ae'],
+
+  // Rang tanlanmagan bölsa, mahsulot nomiga qarab aniqlanadi
+  rang(p) {
+    if (this.ranglar[p.rang]) return this.ranglar[p.rang];
+    const nom = p.nom.trim().toLowerCase();
+    let son = 0;
+    for (const harf of nom) son = (son * 31 + harf.codePointAt(0)) >>> 0;
+    return this.ranglar[son % this.ranglar.length];
+  },
+
   tugmalar(amal) {
     const royxat = Ombor.malumot.mahsulotlar;
     if (!royxat.length) return boshliq(t('Mahsulotlar "Bar" bölimida qöşiladi'));
     return `<div class="tovarlar">${royxat.map((p) => `
-      <button class="tugma" data-amal="${amal}" data-qiymat="${p.id}">
+      <button class="tugma rangli" style="--rang:${this.rang(p)}" data-amal="${amal}" data-qiymat="${p.id}">
         ${toza(p.nom)}<span class="xira">${pul(p.narx)}</span>
         ${Number.isFinite(p.qoldiq) ? `<span class="xira">${t('{0} ta qoldi', p.qoldiq)}</span>` : ''}
       </button>`).join('')}</div>`;
@@ -41,8 +53,8 @@ const Bar = {
           <h3>${t('Mahsulotlar')}</h3>
           <div class="qator"><button class="tugma asosiy" data-amal="yangi">+ ${t("Mahsulot qöşiş")}</button></div>
           <div class="royxat">${Ombor.malumot.mahsulotlar.map((p) => `
-            <button class="satr" data-amal="och" data-qiymat="${p.id}">
-              <div class="chap">${toza(p.nom)}</div>
+            <button class="satr rangli" style="--rang:${this.rang(p)}" data-amal="och" data-qiymat="${p.id}">
+              <div class="chap"><span class="nuqta"></span>${toza(p.nom)}</div>
               <div class="ong">${this.qoldiqBelgisi(p)}${pul(p.narx)}</div>
             </button>`).join('') || boshliq(t('Hali mahsulot yöq'))}
           </div>
@@ -76,23 +88,37 @@ const Bar = {
       Oyna.yop();
       Ilova.chiz();
     };
+    let rang = p?.rang ?? null;
+    const chizRang = () => {
+      el('pRang').innerHTML = `
+        <button class="tugma kichik ${rang === null ? 'asosiy' : ''}" data-amal="rang" data-qiymat="">${t('Avto')}</button>
+        ${this.ranglar.map((r, i) => `
+          <button class="rang-tanlov ${rang === i ? 'faol' : ''}" style="--rang:${r}" data-amal="rang" data-qiymat="${i}" aria-label="${i + 1}"></button>`).join('')}`;
+    };
     Oyna.och(t(p ? 'Mahsulotni özgartiriş' : 'Yangi mahsulot'), `
       <label><span>${t('Nomi')}</span><input id="pNom" value="${toza(p?.nom ?? '')}"></label>
       <label><span>${t('Narxi (söm)')}</span><input id="pNarx" type="number" min="1" inputmode="numeric" value="${p?.narx ?? ''}"></label>
       <label><span>${t('Omborda nechta bor (hisoblamaslik uçun böş qoldiring)')}</span><input id="pQoldiq" type="number" min="0" inputmode="numeric" value="${p?.qoldiq ?? ''}"></label>
+      <label><span>${t('Rangi')}</span></label>
+      <div class="qator" id="pRang"></div>
       <div class="qator">
         <button class="tugma asosiy" data-amal="saqla">${t('Saqlaş')}</button>
         ${p ? `<button class="tugma xavfli" data-amal="ochir">${t('Öçiriş')}</button>` : ''}
       </div>
     `, {
+      rang: (i) => { rang = i === '' ? null : Number(i); chizRang(); },
       saqla: () => {
         const nom = el('pNom').value.trim();
         const narx = Math.round(Number(el('pNarx').value));
         if (!nom || !(narx > 0)) return xabar(t('Nom va narxni töğri kiriting'));
         const matn = el('pQoldiq').value.trim();
         const qoldiq = matn === '' ? null : Math.max(0, Math.round(Number(matn)));
-        if (p) Object.assign(p, { nom, narx, qoldiq });
-        else Ombor.malumot.mahsulotlar.push({ id: yangiId(), nom, narx, qoldiq });
+        if (p) {
+          Object.assign(p, { nom, narx, rang });
+          Mantiq.qoldiqQoy(p, qoldiq);
+        } else {
+          Ombor.malumot.mahsulotlar.push({ id: yangiId(), nom, narx, rang, boshi: qoldiq, qoldiq });
+        }
         return tugat();
       },
       ochir: () => {
@@ -101,5 +127,6 @@ const Bar = {
         return tugat();
       },
     });
+    chizRang();
   },
 };

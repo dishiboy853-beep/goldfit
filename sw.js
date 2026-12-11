@@ -1,8 +1,8 @@
 // Internetsiz işlaş: internet bölsa yangi faylni oladi, bölmasa saqlanganini beradi
-const KESH = 'goldfit-v3';
+const KESH = 'goldfit-v5';
 const FAYLLAR = [
   './', 'index.html', 'manifest.webmanifest', 'belgi-192.png', 'belgi-512.png', 'uslub/asosiy.css',
-  'kod/yordamchi.js', 'kod/til.js', 'kod/belgilar.js', 'kod/ombor.js', 'kod/mantiq.js', 'kod/oyna.js',
+  'kod/yordamchi.js', 'kod/til.js', 'kod/belgilar.js', 'kod/server.js', 'kod/ombor.js', 'kod/sinxron.js', 'kod/mantiq.js', 'kod/oyna.js',
   'kod/sahifalar/zal.js', 'kod/sahifalar/mijozlar.js', 'kod/sahifalar/bar.js',
   'kod/sahifalar/hisobot.js', 'kod/sahifalar/sozlama.js', 'kod/ilova.js',
 ];
@@ -14,7 +14,8 @@ self.addEventListener('install', (h) => {
 self.addEventListener('activate', (h) => h.waitUntil(self.clients.claim()));
 
 self.addEventListener('fetch', (h) => {
-  if (h.request.method !== 'GET') return;
+  // Server (boşqa manzil) javoblari keşlanmaydi
+  if (h.request.method !== 'GET' || new URL(h.request.url).origin !== self.location.origin) return;
   h.respondWith(
     fetch(h.request)
       .then((javob) => {
